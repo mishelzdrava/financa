@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Financa Pro+ | Menaxhim Financiar</title>
+  <meta name="description" content="Aplikacion financiar ne shqip per shitje, fatura, oferta, blerje, cash book, inventar, kliente, furnitore dhe raporte.">
+  <style>
+    :root {
+      --ink: #17211d;
+      --muted: #66736f;
+      --line: #d8e1dd;
+      --paper: #ffffff;
+      --soft: #f5f8f7;
+      --green: #0f766e;
+      --green-dark: #0b514b;
+      --blue: #2563eb;
+      --red: #b42318;
+      --amber: #b7791f;
+      --violet: #6d28d9;
+      --nav: #13251f;
+      --nav-2: #1e342d;
+      --shadow: 0 18px 44px rgba(20, 35, 31, .12);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { color: var(--ink); background: var(--soft); font-family: Inter, "Segoe UI", Arial, sans-serif; line-height: 1.45; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }
+
+    .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+    .mobilebar { display: none; align-items: center; gap: .75rem; min-height: 58px; padding: .65rem .85rem; background: var(--nav); color: #fff; }
+    .mobilebar button { width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: #fff; border-radius: var(--radius); }
+
+    .sidebar { display: flex; flex-direction: column; gap: .65rem; padding: 1rem .85rem; background: var(--nav); color: #d8ebe5; }
+    .brand { padding: .65rem .55rem 1rem; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .brand strong { display: block; color: #fff; font-size: 1.15rem; letter-spacing: 0; }
+    .brand span { color: #a9beb7; font-size: .85rem; }
+    .biz-card { padding: .75rem; background: var(--nav-2); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); }
+    .biz-card strong { display: block; color: #fff; }
+    .biz-card span { color: #a9beb7; font-size: .82rem; }
+    .nav-block { display: grid; gap: .25rem; }
+    .nav-label { margin: .45rem .55rem .1rem; color: #789088; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .nav-btn {
+      display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 40px; padding: .55rem .65rem;
+      color: #d8ebe5; background: transparent; border: 0; border-radius: var(--radius); text-align: left;
+    }
+    .nav-btn:hover, .nav-btn.active { color: #fff; background: #275246; }
+    .nav-btn .mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,.09); font-size: .8rem; font-weight: 800; }
+    .sidebar-foot { margin-top: auto; padding: .75rem; color: #a9beb7; font-size: .8rem; border-top: 1px solid rgba(255,255,255,.12); }
+
+    .main { min-width: 0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      min-height: 76px; padding: .9rem 1.25rem; background: rgba(245,248,247,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px);
+    }
+    .eyebrow { margin: 0 0 .1rem; color: var(--muted); font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    h1, h2, h3 { margin: 0; line-height: 1.15; }
+    h1 { font-size: clamp(1.45rem, 3vw, 2.2rem); }
+    h2 { font-size: 1.18rem; }
+    h3 { font-size: 1rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+    .content { padding: 1.25rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; padding: .55rem .8rem;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-weight: 750;
+    }
+    .btn:hover { background: #edf4f1; }
+    .btn.primary { color: #fff; background: var(--green); border-color: var(--green); }
+    .btn.primary:hover { background: var(--green-dark); }
+    .btn.blue { color: #fff; background: var(--blue); border-color: var(--blue); }
+    .btn.red { color: #fff; background: var(--red); border-color: var(--red); }
+    .btn.small { min-height: 30px; padding: .35rem .55rem; font-size: .82rem; }
+    .btn.icon { width: 38px; padding: 0; }
+
+    .grid { display: grid; gap: 1rem; }
+    .grid.cards { grid-template-columns: repeat(5, minmax(150px, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel, .metric {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+    .panel-body { padding: 1rem; }
+    .metric { padding: 1rem; min-height: 120px; }
+    .metric .label { color: var(--muted); font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .metric .value { margin-top: .45rem; font-size: 1.55rem; font-weight: 850; }
+    .metric .sub { margin-top: .25rem; color: var(--muted); font-size: .88rem; }
+    .value.green { color: var(--green); }
+    .value.red { color: var(--red); }
+    .value.blue { color: var(--blue); }
+    .value.amber { color: var(--amber); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; margin-bottom: 1rem; }
+    .field { display: grid; gap: .35rem; }
+    label { font-weight: 780; }
+    input, select, textarea {
+      width: 100%; min-height: 40px; padding: .55rem .65rem; color: var(--ink); background: #fff;
+      border: 1px solid #c9d5d0; border-radius: var(--radius);
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .toolbar input, .toolbar select { width: auto; min-width: 170px; }
+
+    .table-wrap { overflow: auto; border-radius: var(--radius); }
+    table { width: 100%; min-width: 880px; border-collapse: collapse; }
+    th, td { padding: .7rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eef5f2; color: #394842; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+    tbody tr:hover { background: #fbfdfc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-family: "Segoe UI", Arial, sans-serif; }
+    .muted { color: var(--muted); }
+    .empty { padding: 1.4rem; text-align: center; color: var(--muted); }
+
+    .badge {
+      display: inline-flex; align-items: center; min-height: 24px; padding: .18rem .48rem; border-radius: 999px;
+      font-size: .78rem; font-weight: 800; white-space: nowrap;
+    }
+    .b-green { color: #075f56; background: #dff7f1; }
+    .b-blue { color: #174ea6; background: #e5efff; }
+    .b-red { color: #9f1d14; background: #ffe7e3; }
+    .b-amber { color: #7c4a03; background: #fff1d6; }
+    .b-violet { color: #5b21b6; background: #f0e7ff; }
+
+    .chart { display: grid; gap: .7rem; }
+    .bar-row { display: grid; grid-template-columns: 90px 1fr 100px; gap: .75rem; align-items: center; font-size: .9rem; }
+    .bar-track { height: 12px; background: #e6efeb; border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; min-width: 2px; background: var(--green); border-radius: inherit; }
+    .bar.red { background: var(--red); }
+
+    .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-start; justify-content: center; padding: 1rem; background: rgba(13, 28, 24, .48); overflow: auto; }
+    .modal.open { display: flex; }
+    .modal-card { width: min(960px, 100%); background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border-bottom: 1px solid var(--line); }
+    .modal-form { display: grid; gap: 1rem; padding: 1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .full { grid-column: 1 / -1; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; padding-top: .5rem; border-top: 1px solid var(--line); }
+    .line-items { display: grid; gap: .5rem; }
+    .line-item { display: grid; grid-template-columns: minmax(180px, 1fr) 90px 110px 100px 120px 42px; gap: .5rem; align-items: center; }
+    .totals { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; padding: .7rem; background: #f4f8f6; border-radius: var(--radius); font-weight: 850; }
+
+    .toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 80; display: none; max-width: 420px; padding: .8rem 1rem; color: #fff; background: var(--green); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .toast.show { display: block; }
+    .toast.error { background: var(--red); }
+
+    @media (max-width: 1180px) {
+      .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.two { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .mobilebar { display: flex; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; inset: 58px auto 0 0; z-index: 50; width: min(310px, 86vw); transform: translateX(-110%); transition: transform .18s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { position: static; align-items: flex-start; flex-direction: column; }
+      .actions { justify-content: flex-start; }
+      .content { padding: .85rem; }
+      .grid.cards { grid-template-columns: 1fr; }
+      .form-grid, .form-grid.three, .line-item { grid-template-columns: 1fr; }
+      .toolbar input, .toolbar select { width: 100%; }
+    }
+    @media print {
+      .mobilebar, .sidebar, .topbar, .toolbar, .actions, .btn, .modal, .toast { display: none !important; }
+      .app { display: block; }
+      .content { padding: 0; }
+      .panel, .metric { box-shadow: none; break-inside: avoid; }
+      table { min-width: 0; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mobilebar">
+    <button type="button" id="menuBtn" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <strong>Financa Pro+</strong>
+  </header>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <strong>Financa Pro+</strong>
+        <span>Sistem financiar për biznes të vogël</span>
+      </div>
+      <button class="biz-card nav-btn" type="button" data-page="settings">
+        <span class="mark">B</span>
+        <span><strong id="sideBiz">Biznesi Im</strong><span id="sidePeriod">Maj 2026</span></span>
+      </button>
+      <div class="nav-block">
+        <button class="nav-btn active" type="button" data-page="dashboard"><span class="mark">P</span>Pasqyra</button>
+        <div class="nav-label">Shitjet</div>
+        <button class="nav-btn" type="button" data-page="faturat"><span class="mark">F</span>Faturat</button>
+        <button class="nav-btn" type="button" data-page="shitjet"><span class="mark">S</span>Shitjet</button>
+        <button class="nav-btn" type="button" data-page="ofertat"><span class="mark">O</span>Ofertat</button>
+        <div class="nav-label">Blerjet</div>
+        <button class="nav-btn" type="button" data-page="blerjet"><span class="mark">B</span>Faturat Blerje</button>
+        <button class="nav-btn" type="button" data-page="furnitoret"><span class="mark">FU</span>Furnitorët</button>
+        <div class="nav-label">Cash & Bankë</div>
+        <button class="nav-btn" type="button" data-page="cashbook"><span class="mark">C</span>Cash Book</button>
+        <div class="nav-label">Inventari</div>
+        <button class="nav-btn" type="button" data-page="inventari"><span class="mark">ST</span>Stoku</button>
+        <button class="nav-btn" type="button" data-page="klientet"><span class="mark">K</span>Klientët</button>
+        <div class="nav-label">Analizë</div>
+        <button class="nav-btn" type="button" data-page="raportet"><span class="mark">R</span>Raportet</button>
+        <button class="nav-btn" type="button" data-page="settings"><span class="mark">⚙</span>Cilësimet</button>
+      </div>
+      <div class="sidebar-foot">
+        Të dhënat ruhen në browser. Përdor eksportin JSON për backup.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageSub">Menaxhim financiar</p>
+          <h1 id="pageTitle">Pasqyra</h1>
+        </div>
+        <div class="actions" id="actions"></div>
+      </header>
+      <section class="content" id="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Formular</h2>
+        <button class="btn icon" type="button" data-close aria-label="Mbyll formularin">×</button>
+      </div>
+      <form class="modal-form" id="modalForm"></form>
+    </div>
+  </div>
+
+  <input id="importInput" type="file" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "financaProPlusData.v1";
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+    const stores = ["faturat", "shitjet", "ofertat", "blerjet", "klientet", "furnitoret", "cash", "produktet"];
+    let page = "dashboard";
+    let state = loadState();
+    let editing = null;
+    let lineItems = [];
+
+    const titles = {
+      dashboard: ["Pasqyra", "Shiko gjendjen e biznesit në një ekran"],
+      faturat: ["Faturat", "Fatura shitje, status pagesash dhe maturime"],
+      shitjet: ["Shitjet", "Regjistro artikuj dhe shërbime të shitura"],
+      ofertat: ["Ofertat", "Krijo oferta dhe ktheji në fatura"],
+      blerjet: ["Faturat Blerje", "Regjistro blerje nga furnitorët"],
+      cashbook: ["Cash Book", "Hyrje dhe dalje në Lekë ose Euro"],
+      inventari: ["Inventari & Stoku", "Produkte, çmime dhe alarm stoku"],
+      klientet: ["Klientët", "Kontaktet dhe gjendjet e hapura"],
+      furnitoret: ["Furnitorët", "Kontaktet dhe pagesat ndaj furnitorëve"],
+      raportet: ["Raportet", "Shitje, cash flow, fatura, inventar dhe gjendje"],
+      settings: ["Cilësimet", "Të dhënat e biznesit, kursi dhe backup"]
+    };
+
+    const actionMap = {
+      dashboard: `<button class="btn primary" data-action="new-sale">+ Shitje</button><button class="btn" data-action="new-cash-in">+ Hyrje cash</button>`,
+      faturat: `<button class="btn primary" data-action="new-invoice">+ Faturë e re</button><button class="btn" data-action="print">Printo</button>`,
+      shitjet: `<button class="btn primary" data-action="new-sale">+ Shitje e re</button><button class="btn" data-action="export-csv">Eksporto CSV</button>`,
+      ofertat: `<button class="btn primary" data-action="new-offer">+ Ofertë e re</button>`,
+      blerjet: `<button class="btn primary" data-action="new-purchase">+ Faturë blerje</button>`,
+      cashbook: `<button class="btn primary" data-action="new-cash-in">+ Hyrje</button><button class="btn red" data-action="new-cash-out">− Dalje</button><button class="btn" data-action="export-csv">Eksporto CSV</button>`,
+      inventari: `<button class="btn primary" data-action="new-product">+ Produkt i ri</button>`,
+      klientet: `<button class="btn primary" data-action="new-client">+ Klient i ri</button>`,
+      furnitoret: `<button class="btn primary" data-action="new-supplier">+ Furnitor i ri</button>`,
+      raportet: `<button class="btn" data-action="print">Printo</button><button class="btn" data-action="export-csv">Eksporto CSV</button>`,
+      settings: `<button class="btn primary" data-action="save-settings">Ruaj cilësimet</button><button class="btn" data-action="export-json">Eksporto JSON</button><button class="btn" data-action="import-json">Importo JSON</button>`
+    };
+
+    function seed() {
+      const now = Date.now();
+      return {
+        settings: { bizName: "Biznesi Im", nipt: "", address: "Tiranë", phone: "", email: "", rate: 96 },
+        klientet: [
+          { id: uid(), emri: "RLG GROUP", nipt: "", telefon: "", email: "", qyteti: "Tiranë", adresa: "", ts: now },
+          { id: uid(), emri: "EV Engineering", nipt: "", telefon: "", email: "", qyteti: "Tiranë", adresa: "", ts: now },
+          { id: uid(), emri: "Hotel Skerdi / Genti", nipt: "", telefon: "", email: "", qyteti: "Durrës", adresa: "", ts: now },
+          { id: uid(), emri: "Fatjon Hysa", nipt: "", telefon: "", email: "", qyteti: "Tiranë", adresa: "", ts: now }
+        ],
+        furnitoret: [
+          { id: uid(), emri: "Asqeriu", nipt: "", telefon: "", email: "", qyteti: "Tiranë", ts: now },
+          { id: uid(), emri: "Afrimi", nipt: "", telefon: "", email: "", qyteti: "Tiranë", ts: now }
+        ],
+        produktet: [
+          { id: uid(), kodi: "A50S", emri: "A50S", njesia: "copë", stoku: 50, stoku_min: 10, cmimi_b: 18, cmimi_sh: 25, pershkrim: "", ts: now },
+          { id: uid(), kodi: "U6", emri: "U6", njesia: "copë", stoku: 5, stoku_min: 4, cmimi_b: 230, cmimi_sh: 300, pershkrim: "", ts: now },
+          { id: uid(), kodi: "CAT5", emri: "CAT 5 Kabëll", njesia: "m", stoku: 88, stoku_min: 30, cmimi_b: .12, cmimi_sh: .22, pershkrim: "", ts: now }
+        ],
+        shitjet: [
+          { id: uid(), data: "2026-05-06", klienti: "Hotel Skerdi / Genti", produkti: "A50S", njesia: "copë", sasia: 50, cmimi: 25, totali: 1250, monedha: "EUR", fatura: "", statusi: "Pa faturë", ts: now },
+          { id: uid(), data: "2026-05-07", klienti: "EV Engineering", produkti: "D50ZAL", njesia: "copë", sasia: 118, cmimi: 276, totali: 32568, monedha: "L", fatura: "ft 153/2026", statusi: "Faturuar", ts: now + 1 },
+          { id: uid(), data: "2026-05-08", klienti: "Fatjon Hysa", produkti: "E3041", njesia: "copë", sasia: 25, cmimi: 118, totali: 2950, monedha: "EUR", fatura: "ft 155/2026", statusi: "Faturuar", ts: now + 2 }
+        ],
+        faturat: [
+          { id: uid(), nr: "ft 147/2026", klienti: "RLG GROUP", data: "2026-05-04", maturimi: "2026-05-19", statusi: "Faturuar", shenime: "Paradhënie 100%", artikujt: [{ p: "Paradhënie 100%", s: 1, c: 376, m: "EUR" }], vlera_eur: 376, vlera_lek: 36096, ts: now },
+          { id: uid(), nr: "ft 155/2026", klienti: "Fatjon Hysa", data: "2026-05-07", maturimi: "2026-05-22", statusi: "Faturuar", shenime: "", artikujt: [{ p: "E3041", s: 25, c: 118, m: "EUR" }], vlera_eur: 2950, vlera_lek: 283200, ts: now + 1 }
+        ],
+        ofertat: [
+          { id: uid(), nr: "OF-001/2026", klienti: "EV Engineering", data: "2026-05-10", statusi: "Dërguar", shenime: "Materiale sigurie", artikujt: [{ p: "U6", s: 5, c: 300, m: "EUR" }], vlera_eur: 1500, vlera_lek: 144000, ts: now }
+        ],
+        blerjet: [
+          { id: uid(), nr: "FUR-001/2026", furnitori: "Asqeriu", data: "2026-05-09", statusi: "Faturuar", shenime: "", artikujt: [{ p: "Materiale", s: 1, c: 420, m: "EUR" }], vlera_eur: 420, vlera_lek: 40320, ts: now }
+        ],
+        cash: [
+          { id: uid(), data: "2026-05-09", lloji: "hyrje", pala: "Fatjon Hysa", vlera_l: 0, vlera_e: 429, kategoria: "Arkëtim klienti", shenime: "Cash €", ts: now },
+          { id: uid(), data: "2026-05-09", lloji: "hyrje", pala: "Fredi Vilsonit", vlera_l: 250000, vlera_e: 0, kategoria: "Arkëtim", shenime: "Cash", ts: now + 1 },
+          { id: uid(), data: "2026-05-09", lloji: "dalje", pala: "Asqeriu", vlera_l: 50000, vlera_e: 420, kategoria: "Pagesë furnitori", shenime: "Cash + €", ts: now + 2 }
+        ]
+      };
+    }
+
+    function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (err) {}
+      return seed();
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function rate() { return Number(state.settings.rate || 96); }
+    function toLek(value, currency) { return currency === "EUR" ? Number(value || 0) * rate() : Number(value || 0); }
+    function toEuro(value, currency) { return currency === "EUR" ? Number(value || 0) : Number(value || 0) / rate(); }
+    function money(n, currency = "L", d = 2) {
+      const v = Number(n || 0).toLocaleString("sq-AL", { minimumFractionDigits: d, maximumFractionDigits: d });
+      return currency === "EUR" ? "€ " + v : v + " L";
+    }
+    function esc(v) { return String(v ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m])); }
+    function toast(msg, type = "success") {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.className = "toast show " + (type === "error" ? "error" : "");
+      setTimeout(() => el.className = "toast", 2600);
+    }
+    function badge(value) {
+      const cls = {
+        "Paguar": "b-green", "Faturuar": "b-blue", "Pa faturë": "b-amber",
+        "Draft": "b-violet", "Dërguar": "b-blue", "Pranuar": "b-green", "Refuzuar": "b-red",
+        "hyrje": "b-green", "dalje": "b-red", "OK": "b-green", "Stok i ulët": "b-red", "Mesatar": "b-amber",
+        "EUR": "b-blue", "L": "b-amber"
+      }[value] || "b-amber";
+      return `<span class="badge ${cls}">${esc(value)}</span>`;
+    }
+    function rowEmpty(cols, text = "Asnjë rekord. Shto të parin.") {
+      return `<tr><td colspan="${cols}"><div class="empty">${text}</div></td></tr>`;
+    }
+    function sortNewest(data) { return [...data].sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0)); }
+
+    function setPage(next) {
+      page = next;
+      const [title, sub] = titles[page] || titles.dashboard;
+      $("#pageTitle").textContent = title;
+      $("#pageSub").textContent = sub;
+      $("#actions").innerHTML = actionMap[page] || "";
+      $$(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === page));
+      $("#sideBiz").textContent = state.settings.bizName || "Biznesi Im";
+      $("#sidePeriod").textContent = new Date().toLocaleDateString("sq-AL", { month: "long", year: "numeric" });
+      render();
+      closeMenu();
+    }
+
+    function render() {
+      const renderers = {
+        dashboard: renderDashboard, faturat: renderDocs, shitjet: renderSales, ofertat: renderOffers,
+        blerjet: renderPurchases, cashbook: renderCash, inventari: renderInventory, klientet: renderClients,
+        furnitoret: renderSuppliers, raportet: renderReports, settings: renderSettings
+      };
+      (renderers[page] || renderDashboard)();
+    }
+
+    function totals() {
+      const salesL = state.shitjet.reduce((a, s) => a + toLek(s.totali, s.monedha), 0);
+      const salesE = state.shitjet.reduce((a, s) => a + toEuro(s.totali, s.monedha), 0);
+      const invOpen = state.faturat.filter(f => f.statusi !== "Paguar").reduce((a, f) => a + Number(f.vlera_lek || 0), 0);
+      const cashIn = state.cash.filter(c => c.lloji === "hyrje").reduce((a, c) => a + Number(c.vlera_l || 0) + Number(c.vlera_e || 0) * rate(), 0);
+      const cashOut = state.cash.filter(c => c.lloji === "dalje").reduce((a, c) => a + Number(c.vlera_l || 0) + Number(c.vlera_e || 0) * rate(), 0);
+      const stockAlerts = state.produktet.filter(p => Number(p.stoku || 0) <= Number(p.stoku_min || 0)).length;
+      return { salesL, salesE, invOpen, cashIn, cashOut, netCash: cashIn - cashOut, stockAlerts };
+    }
+
+    function renderDashboard() {
+      const t = totals();
+      $("#view").innerHTML = `
+        <div class="grid cards">
+          ${metric("Shitje totale", money(t.salesL, "L", 0), `≈ ${money(t.salesE, "EUR", 0)}`, "blue")}
+          ${metric("Fatura të hapura", money(t.invOpen, "L", 0), "Pa u paguar plotësisht", "amber")}
+          ${metric("Cash hyrje", money(t.cashIn, "L", 0), `${state.cash.filter(c => c.lloji === "hyrje").length} lëvizje`, "green")}
+          ${metric("Cash dalje", money(t.cashOut, "L", 0), `${state.cash.filter(c => c.lloji === "dalje").length} lëvizje`, "red")}
+          ${metric("Neto cash", money(t.netCash, "L", 0), t.netCash >= 0 ? "pozitiv" : "negativ", t.netCash >= 0 ? "green" : "red")}
+        </div>
+        <div class="grid two" style="margin-top:1rem">
+          <section class="panel">
+            <div class="panel-head"><h2>Faturat e fundit</h2><button class="btn small" data-page="faturat">Shiko të gjitha</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Nr</th><th>Klienti</th><th>Data</th><th class="num">Totali</th><th>Statusi</th></tr></thead><tbody>
+              ${sortNewest(state.faturat).slice(0, 6).map(f => `<tr><td>${esc(f.nr)}</td><td>${esc(f.klienti)}</td><td>${esc(f.data)}</td><td class="num">${money(f.vlera_eur, "EUR")}</td><td>${badge(f.statusi)}</td></tr>`).join("") || rowEmpty(5, "Nuk ka fatura.")}
+            </tbody></table></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Cash Book i fundit</h2><button class="btn small" data-page="cashbook">Shiko cash</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Data</th><th>Lloji</th><th>Pala</th><th class="num">Vlera</th></tr></thead><tbody>
+              ${sortNewest(state.cash).slice(0, 6).map(c => `<tr><td>${esc(c.data)}</td><td>${badge(c.lloji)}</td><td>${esc(c.pala)}</td><td class="num">${money(Number(c.vlera_l || 0) + Number(c.vlera_e || 0) * rate(), "L")}</td></tr>`).join("") || rowEmpty(4, "Nuk ka lëvizje cash.")}
+            </tbody></table></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Shitjet sipas muajit</h2></div>
+            <div class="panel-body chart">${barChart(monthBuckets(state.shitjet, "data", s => toLek(s.totali, s.monedha)), "green")}</div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Sinjalet që duhen ndjekur</h2></div>
+            <div class="panel-body">
+              <p>${t.stockAlerts ? badge("Stok i ulët") : badge("Paguar")} ${t.stockAlerts} produkte janë në ose nën minimum.</p>
+              <p style="margin-top:.6rem">${badge("Faturuar")} ${state.faturat.filter(f => f.statusi === "Faturuar").length} fatura presin ndjekje.</p>
+              <p style="margin-top:.6rem">${badge("Dërguar")} ${state.ofertat.filter(o => o.statusi === "Dërguar").length} oferta janë ende të hapura.</p>
+            </div>
+          </section>
+        </div>`;
+    }
+    function metric(label, value, sub, color) {
+      return `<div class="metric"><div class="label">${label}</div><div class="value ${color || ""}">${value}</div><div class="sub">${sub}</div></div>`;
+    }
+
+    function renderDocs() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const status = $("#statusFilter")?.value || "";
+      const rows = sortNewest(state.faturat).filter(f => (!q || [f.nr, f.klienti].join(" ").toLowerCase().includes(q)) && (!status || f.statusi === status));
+      $("#view").innerHTML = `
+        ${toolbar("Kërko faturë ose klient", "statusFilter", ["", "Faturuar", "Paguar", "Pa faturë"])}
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Nr. Faturës</th><th>Data</th><th>Klienti</th><th>Maturimi</th><th class="num">Totali €</th><th class="num">Totali L</th><th>Statusi</th><th></th></tr></thead><tbody>
+          ${rows.map(f => `<tr><td><strong>${esc(f.nr)}</strong></td><td>${esc(f.data)}</td><td>${esc(f.klienti)}</td><td>${esc(f.maturimi || "-")}</td><td class="num">${money(f.vlera_eur, "EUR")}</td><td class="num">${money(f.vlera_lek, "L")}</td><td>${badge(f.statusi)}</td><td>${rowActions("invoice", f.id)}</td></tr>`).join("") || rowEmpty(8)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderSales() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const curr = $("#currencyFilter")?.value || "";
+      const status = $("#statusFilter")?.value || "";
+      const rows = sortNewest(state.shitjet).filter(s => (!q || [s.klienti, s.produkti, s.fatura].join(" ").toLowerCase().includes(q)) && (!curr || s.monedha === curr) && (!status || s.statusi === status));
+      $("#view").innerHTML = `
+        <div class="toolbar">
+          <input id="search" placeholder="Kërko klient, produkt, faturë..." value="${esc(q)}">
+          <select id="currencyFilter"><option value="">Të gjitha monedhat</option><option value="EUR"${curr === "EUR" ? " selected" : ""}>Euro</option><option value="L"${curr === "L" ? " selected" : ""}>Lekë</option></select>
+          <select id="statusFilter"><option value="">Të gjitha statuset</option><option${status === "Faturuar" ? " selected" : ""}>Faturuar</option><option${status === "Paguar" ? " selected" : ""}>Paguar</option><option${status === "Pa faturë" ? " selected" : ""}>Pa faturë</option></select>
+        </div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Klienti</th><th>Produkti</th><th class="num">Sasia</th><th>Njësia</th><th class="num">Çmimi</th><th class="num">Totali</th><th>Mon.</th><th>Fatura</th><th>Statusi</th><th></th></tr></thead><tbody>
+          ${rows.map(s => `<tr><td>${esc(s.data)}</td><td>${esc(s.klienti || "-")}</td><td><strong>${esc(s.produkti)}</strong></td><td class="num">${Number(s.sasia || 0).toLocaleString("sq-AL")}</td><td>${esc(s.njesia)}</td><td class="num">${money(s.cmimi, s.monedha)}</td><td class="num"><strong>${money(s.totali, s.monedha)}</strong></td><td>${badge(s.monedha)}</td><td>${esc(s.fatura || "-")}</td><td>${badge(s.statusi)}</td><td>${rowActions("sale", s.id)}</td></tr>`).join("") || rowEmpty(11)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderOffers() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const rows = sortNewest(state.ofertat).filter(o => !q || [o.nr, o.klienti, o.statusi].join(" ").toLowerCase().includes(q));
+      $("#view").innerHTML = `
+        <div class="toolbar"><input id="search" placeholder="Kërko ofertë ose klient..." value="${esc(q)}"></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Nr. Ofertës</th><th>Data</th><th>Klienti</th><th class="num">Totali €</th><th class="num">Totali L</th><th>Statusi</th><th></th></tr></thead><tbody>
+          ${rows.map(o => `<tr><td><strong>${esc(o.nr)}</strong></td><td>${esc(o.data)}</td><td>${esc(o.klienti)}</td><td class="num">${money(o.vlera_eur, "EUR")}</td><td class="num">${money(o.vlera_lek, "L")}</td><td>${badge(o.statusi)}</td><td>${rowActions("offer", o.id)} <button class="btn small blue" data-action="convert-offer" data-id="${o.id}">Kthe në faturë</button></td></tr>`).join("") || rowEmpty(7)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderPurchases() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const rows = sortNewest(state.blerjet).filter(b => !q || [b.nr, b.furnitori].join(" ").toLowerCase().includes(q));
+      $("#view").innerHTML = `
+        <div class="toolbar"><input id="search" placeholder="Kërko faturë blerje ose furnitor..." value="${esc(q)}"></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Nr. Faturës</th><th>Data</th><th>Furnitori</th><th class="num">Totali €</th><th class="num">Totali L</th><th>Statusi</th><th></th></tr></thead><tbody>
+          ${rows.map(b => `<tr><td><strong>${esc(b.nr)}</strong></td><td>${esc(b.data)}</td><td>${esc(b.furnitori)}</td><td class="num">${money(b.vlera_eur, "EUR")}</td><td class="num">${money(b.vlera_lek, "L")}</td><td>${badge(b.statusi)}</td><td>${rowActions("purchase", b.id)}</td></tr>`).join("") || rowEmpty(7)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderCash() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const type = $("#typeFilter")?.value || "";
+      const rows = sortNewest(state.cash).filter(c => (!q || [c.pala, c.kategoria, c.shenime].join(" ").toLowerCase().includes(q)) && (!type || c.lloji === type));
+      $("#view").innerHTML = `
+        <div class="toolbar"><input id="search" placeholder="Kërko palë, kategori, shënime..." value="${esc(q)}"><select id="typeFilter"><option value="">Të gjitha</option><option value="hyrje"${type === "hyrje" ? " selected" : ""}>Hyrje</option><option value="dalje"${type === "dalje" ? " selected" : ""}>Dalje</option></select></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Lloji</th><th>Pala</th><th>Kategoria</th><th class="num">Vlera L</th><th class="num">Vlera €</th><th class="num">Në Lekë</th><th>Shënime</th><th></th></tr></thead><tbody>
+          ${rows.map(c => `<tr><td>${esc(c.data)}</td><td>${badge(c.lloji)}</td><td>${esc(c.pala)}</td><td>${esc(c.kategoria || "-")}</td><td class="num">${money(c.vlera_l, "L")}</td><td class="num">${money(c.vlera_e, "EUR")}</td><td class="num"><strong>${money(Number(c.vlera_l || 0) + Number(c.vlera_e || 0) * rate(), "L")}</strong></td><td>${esc(c.shenime || "-")}</td><td>${rowActions("cash", c.id, false)}</td></tr>`).join("") || rowEmpty(9)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderInventory() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const rows = sortNewest(state.produktet).filter(p => !q || [p.kodi, p.emri].join(" ").toLowerCase().includes(q));
+      $("#view").innerHTML = `
+        <div class="toolbar"><input id="search" placeholder="Kërko kod ose produkt..." value="${esc(q)}"></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Kodi</th><th>Emri</th><th class="num">Stoku</th><th>Njësia</th><th class="num">Çm. Blerjes</th><th class="num">Çm. Shitjes</th><th class="num">Vlera stoku</th><th>Alarmi</th><th></th></tr></thead><tbody>
+          ${rows.map(p => {
+            const low = Number(p.stoku || 0) <= Number(p.stoku_min || 0);
+            const mid = !low && Number(p.stoku || 0) <= Number(p.stoku_min || 0) * 2;
+            return `<tr><td>${esc(p.kodi || "-")}</td><td><strong>${esc(p.emri)}</strong><div class="muted">${esc(p.pershkrim || "")}</div></td><td class="num"><strong class="${low ? "value red" : mid ? "value amber" : "value green"}">${Number(p.stoku || 0).toLocaleString("sq-AL")}</strong></td><td>${esc(p.njesia)}</td><td class="num">${money(p.cmimi_b, "EUR")}</td><td class="num">${money(p.cmimi_sh, "EUR")}</td><td class="num">${money(Number(p.stoku || 0) * Number(p.cmimi_b || 0), "EUR")}</td><td>${low ? badge("Stok i ulët") : mid ? badge("Mesatar") : badge("OK")}</td><td>${rowActions("product", p.id)}</td></tr>`;
+          }).join("") || rowEmpty(9)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderClients() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const rows = sortNewest(state.klientet).filter(k => !q || k.emri.toLowerCase().includes(q));
+      $("#view").innerHTML = `
+        <div class="toolbar"><input id="search" placeholder="Kërko klient..." value="${esc(q)}"></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Emri</th><th>NIPT</th><th>Telefon</th><th>Email</th><th>Qyteti</th><th class="num">Gjendje</th><th></th></tr></thead><tbody>
+          ${rows.map(k => {
+            const bal = clientBalance(k.emri);
+            return `<tr><td><strong>${esc(k.emri)}</strong></td><td>${esc(k.nipt || "-")}</td><td>${esc(k.telefon || "-")}</td><td>${esc(k.email || "-")}</td><td>${esc(k.qyteti || "-")}</td><td class="num"><strong class="${bal > 0 ? "value red" : "value green"}">${money(bal, "L")}</strong></td><td>${rowActions("client", k.id)}</td></tr>`;
+          }).join("") || rowEmpty(7)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderSuppliers() {
+      const q = ($("#search")?.value || "").toLowerCase();
+      const rows = sortNewest(state.furnitoret).filter(f => !q || f.emri.toLowerCase().includes(q));
+      $("#view").innerHTML = `
+        <div class="toolbar"><input id="search" placeholder="Kërko furnitor..." value="${esc(q)}"></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th>Emri</th><th>NIPT</th><th>Telefon</th><th>Email</th><th>Qyteti</th><th class="num">Blerje</th><th class="num">Paguar</th><th></th></tr></thead><tbody>
+          ${rows.map(f => {
+            const purchased = state.blerjet.filter(b => b.furnitori === f.emri).reduce((a, b) => a + Number(b.vlera_lek || 0), 0);
+            const paid = state.cash.filter(c => c.pala === f.emri && c.lloji === "dalje").reduce((a, c) => a + Number(c.vlera_l || 0) + Number(c.vlera_e || 0) * rate(), 0);
+            return `<tr><td><strong>${esc(f.emri)}</strong></td><td>${esc(f.nipt || "-")}</td><td>${esc(f.telefon || "-")}</td><td>${esc(f.email || "-")}</td><td>${esc(f.qyteti || "-")}</td><td class="num">${money(purchased, "L")}</td><td class="num">${money(paid, "L")}</td><td>${rowActions("supplier", f.id)}</td></tr>`;
+          }).join("") || rowEmpty(8)}
+        </tbody></table></div></section>`;
+      bindToolbar();
+    }
+
+    function renderReports() {
+      const t = totals();
+      const statusRows = ["Paguar", "Faturuar", "Pa faturë"].map(s => {
+        const list = state.faturat.filter(f => f.statusi === s);
+        return `<tr><td>${badge(s)}</td><td class="num">${list.length}</td><td class="num">${money(list.reduce((a, f) => a + Number(f.vlera_lek || 0), 0), "L")}</td></tr>`;
+      }).join("");
+      const clientRows = state.klientet.map(k => ({ emri: k.emri, gj: clientBalance(k.emri) })).filter(x => x.gj > 0).sort((a, b) => b.gj - a.gj);
+      $("#view").innerHTML = `
+        <div class="toolbar"><label for="reportRate">Kursi EUR/L</label><input id="reportRate" type="number" min="1" value="${esc(rate())}" style="max-width:120px"><button class="btn" data-action="update-rate">Përditëso kursin</button></div>
+        <div class="grid two">
+          <section class="panel"><div class="panel-head"><h2>Raporti i shitjeve</h2></div><div class="table-wrap"><table><thead><tr><th>Kategoria</th><th class="num">Vlera</th></tr></thead><tbody>
+            <tr><td>Shitje totale në Lekë</td><td class="num">${money(t.salesL, "L")}</td></tr>
+            <tr><td>Shitje totale në Euro</td><td class="num">${money(t.salesE, "EUR")}</td></tr>
+            <tr><td>Numër shitjesh</td><td class="num">${state.shitjet.length}</td></tr>
+          </tbody></table></div></section>
+          <section class="panel"><div class="panel-head"><h2>Cash flow</h2></div><div class="table-wrap"><table><thead><tr><th>Kategoria</th><th class="num">Vlera</th></tr></thead><tbody>
+            <tr><td>Cash hyrje</td><td class="num value green">${money(t.cashIn, "L")}</td></tr>
+            <tr><td>Cash dalje</td><td class="num value red">${money(t.cashOut, "L")}</td></tr>
+            <tr><td>Neto cash</td><td class="num ${t.netCash >= 0 ? "value green" : "value red"}">${money(t.netCash, "L")}</td></tr>
+          </tbody></table></div></section>
+          <section class="panel"><div class="panel-head"><h2>Gjendja e faturave</h2></div><div class="table-wrap"><table><thead><tr><th>Statusi</th><th class="num">Nr.</th><th class="num">Vlera</th></tr></thead><tbody>${statusRows}</tbody></table></div></section>
+          <section class="panel"><div class="panel-head"><h2>Inventari</h2></div><div class="table-wrap"><table><thead><tr><th>Tregues</th><th class="num">Vlera</th></tr></thead><tbody>
+            <tr><td>Produkte</td><td class="num">${state.produktet.length}</td></tr>
+            <tr><td>Vlera e stokut</td><td class="num">${money(state.produktet.reduce((a, p) => a + Number(p.stoku || 0) * Number(p.cmimi_b || 0), 0), "EUR")}</td></tr>
+            <tr><td>Produkte nën minimum</td><td class="num">${t.stockAlerts}</td></tr>
+          </tbody></table></div></section>
+        </div>
+        <section class="panel" style="margin-top:1rem"><div class="panel-head"><h2>Klientët me gjendje të hapur</h2></div><div class="table-wrap"><table><thead><tr><th>Klienti</th><th class="num">Gjendje</th></tr></thead><tbody>
+          ${clientRows.map(r => `<tr><td>${esc(r.emri)}</td><td class="num value red">${money(r.gj, "L")}</td></tr>`).join("") || rowEmpty(2, "Të gjithë klientët janë shlyer.")}
+        </tbody></table></div></section>`;
+    }
+
+    function renderSettings() {
+      $("#view").innerHTML = `
+        <section class="panel"><div class="panel-head"><h2>Të dhënat e biznesit</h2></div><div class="panel-body">
+          <div class="form-grid">
+            <div class="field"><label for="setBiz">Emri i biznesit</label><input id="setBiz" value="${esc(state.settings.bizName || "")}"></div>
+            <div class="field"><label for="setNipt">NIPT</label><input id="setNipt" value="${esc(state.settings.nipt || "")}"></div>
+            <div class="field full"><label for="setAddress">Adresa</label><input id="setAddress" value="${esc(state.settings.address || "")}"></div>
+            <div class="field"><label for="setPhone">Telefon</label><input id="setPhone" value="${esc(state.settings.phone || "")}"></div>
+            <div class="field"><label for="setEmail">Email</label><input id="setEmail" type="email" value="${esc(state.settings.email || "")}"></div>
+            <div class="field"><label for="setRate">Kursi bazë 1 € = L</label><input id="setRate" type="number" min="1" value="${esc(rate())}"></div>
+          </div>
+        </div></section>
+        <section class="panel" style="margin-top:1rem"><div class="panel-head"><h2>Backup dhe përdorim</h2></div><div class="panel-body">
+          <p>Ky version punon pa backend. Të dhënat ruhen në browserin ku e hap. Eksporto JSON rregullisht për backup ose për t'i kaluar në një kompjuter tjetër.</p>
+          <div class="toolbar" style="margin-top:1rem">
+            <button class="btn primary" data-action="save-settings">Ruaj cilësimet</button>
+            <button class="btn" data-action="export-json">Eksporto JSON</button>
+            <button class="btn" data-action="import-json">Importo JSON</button>
+            <button class="btn red" data-action="reset-data">Rikthe shembullin</button>
+          </div>
+        </div></section>`;
+    }
+
+    function toolbar(placeholder, filterId, options) {
+      return `<div class="toolbar"><input id="search" placeholder="${placeholder}" value="${esc($("#search")?.value || "")}"><select id="${filterId}">${options.map(o => `<option value="${esc(o)}"${($("#" + filterId)?.value || "") === o ? " selected" : ""}>${o || "Të gjitha"}</option>`).join("")}</select></div>`;
+    }
+    function bindToolbar() {
+      ["search", "statusFilter", "currencyFilter", "typeFilter"].forEach(id => {
+        const el = $("#" + id);
+        if (!el) return;
+        const handler = () => {
+          const cursor = typeof el.selectionStart === "number" ? el.selectionStart : null;
+          render();
+          requestAnimationFrame(() => {
+            const next = $("#" + id);
+            if (!next) return;
+            next.focus();
+            if (cursor !== null && next.setSelectionRange) next.setSelectionRange(cursor, cursor);
+          });
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      });
+    }
+    function rowActions(kind, id, edit = true) {
+      return `${edit ? `<button class="btn small" data-action="edit-${kind}" data-id="${id}">Ndrysho</button>` : ""} <button class="btn small red" data-action="delete-${kind}" data-id="${id}">Fshi</button>`;
+    }
+
+    function clientBalance(name) {
+      const invoices = state.faturat.filter(f => f.klienti === name && f.statusi !== "Paguar").reduce((a, f) => a + Number(f.vlera_lek || 0), 0);
+      const sales = state.shitjet.filter(s => s.klienti === name && s.statusi !== "Paguar").reduce((a, s) => a + toLek(s.totali, s.monedha), 0);
+      const paid = state.cash.filter(c => c.pala === name && c.lloji === "hyrje").reduce((a, c) => a + Number(c.vlera_l || 0) + Number(c.vlera_e || 0) * rate(), 0);
+      return Math.max(0, invoices + sales - paid);
+    }
+    function monthBuckets(data, dateKey, valueFn) {
+      const map = {};
+      data.forEach(item => {
+        const key = String(item[dateKey] || "").slice(0, 7) || "Pa datë";
+        map[key] = (map[key] || 0) + valueFn(item);
+      });
+      return Object.entries(map).sort(([a], [b]) => a.localeCompare(b)).slice(-6);
+    }
+    function barChart(rows, color) {
+      if (!rows.length) return `<p class="empty">Nuk ka të dhëna për grafik.</p>`;
+      const max = Math.max(...rows.map(([, v]) => v), 1);
+      return rows.map(([label, value]) => `<div class="bar-row"><span>${esc(label)}</span><div class="bar-track"><div class="bar ${color === "red" ? "red" : ""}" style="width:${Math.max(4, value / max * 100)}%"></div></div><strong class="num">${money(value, "L", 0)}</strong></div>`).join("");
+    }
+
+    function openModal(title, html, onSubmit) {
+      $("#modalTitle").textContent = title;
+      $("#modalForm").innerHTML = html;
+      $("#modalForm").onsubmit = e => { e.preventDefault(); onSubmit(new FormData(e.currentTarget)); };
+      $("#modal").classList.add("open");
+      setTimeout(() => $("#modal input, #modal select, #modal textarea")?.focus(), 50);
+    }
+    function closeModal() {
+      $("#modal").classList.remove("open");
+      $("#modalForm").innerHTML = "";
+      $("#modalForm").onsubmit = null;
+      editing = null;
+      lineItems = [];
+    }
+
+    function options(list, selected = "") {
+      return `<option value="">— Zgjidh —</option>` + list.map(v => `<option value="${esc(v)}"${v === selected ? " selected" : ""}>${esc(v)}</option>`).join("");
+    }
+    function units(selected = "copë") {
+      return ["copë", "m", "kg", "set", "shërbim"].map(v => `<option${v === selected ? " selected" : ""}>${v}</option>`).join("");
+    }
+
+    function openClient(id) {
+      const k = state.klientet.find(x => x.id === id) || {};
+      editing = id;
+      openModal(id ? "Ndrysho klientin" : "Klient i ri", `
+        <div class="form-grid">
+          <div class="field full"><label>Emri / Kompania *</label><input name="emri" required value="${esc(k.emri || "")}"></div>
+          <div class="field"><label>NIPT</label><input name="nipt" value="${esc(k.nipt || "")}"></div>
+          <div class="field"><label>Telefon</label><input name="telefon" value="${esc(k.telefon || "")}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email" value="${esc(k.email || "")}"></div>
+          <div class="field"><label>Qyteti</label><input name="qyteti" value="${esc(k.qyteti || "")}"></div>
+          <div class="field full"><label>Adresa</label><input name="adresa" value="${esc(k.adresa || "")}"></div>
+        </div>${modalActions("Ruaj klientin")}`, data => saveEntity("klientet", data));
+    }
+    function openSupplier(id) {
+      const f = state.furnitoret.find(x => x.id === id) || {};
+      editing = id;
+      openModal(id ? "Ndrysho furnitorin" : "Furnitor i ri", `
+        <div class="form-grid">
+          <div class="field full"><label>Emri / Kompania *</label><input name="emri" required value="${esc(f.emri || "")}"></div>
+          <div class="field"><label>NIPT</label><input name="nipt" value="${esc(f.nipt || "")}"></div>
+          <div class="field"><label>Telefon</label><input name="telefon" value="${esc(f.telefon || "")}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email" value="${esc(f.email || "")}"></div>
+          <div class="field"><label>Qyteti</label><input name="qyteti" value="${esc(f.qyteti || "")}"></div>
+        </div>${modalActions("Ruaj furnitorin")}`, data => saveEntity("furnitoret", data));
+    }
+    function openProduct(id) {
+      const p = state.produktet.find(x => x.id === id) || {};
+      editing = id;
+      openModal(id ? "Ndrysho produktin" : "Produkt i ri", `
+        <div class="form-grid">
+          <div class="field"><label>Kodi</label><input name="kodi" value="${esc(p.kodi || "")}"></div>
+          <div class="field"><label>Njësia</label><select name="njesia">${units(p.njesia)}</select></div>
+          <div class="field full"><label>Emri *</label><input name="emri" required value="${esc(p.emri || "")}"></div>
+          <div class="field"><label>Stoku aktual</label><input name="stoku" type="number" step="0.01" value="${esc(p.stoku ?? 0)}"></div>
+          <div class="field"><label>Stoku minimal</label><input name="stoku_min" type="number" step="0.01" value="${esc(p.stoku_min ?? 0)}"></div>
+          <div class="field"><label>Çmimi blerjes (€)</label><input name="cmimi_b" type="number" step="0.01" value="${esc(p.cmimi_b ?? 0)}"></div>
+          <div class="field"><label>Çmimi shitjes (€)</label><input name="cmimi_sh" type="number" step="0.01" value="${esc(p.cmimi_sh ?? 0)}"></div>
+          <div class="field full"><label>Përshkrim</label><textarea name="pershkrim">${esc(p.pershkrim || "")}</textarea></div>
+        </div>${modalActions("Ruaj produktin")}`, data => saveEntity("produktet", data, ["stoku", "stoku_min", "cmimi_b", "cmimi_sh"]));
+    }
+    function openSale(id) {
+      const s = state.shitjet.find(x => x.id === id) || { data: today(), sasia: 1, njesia: "copë", monedha: "EUR", statusi: "Faturuar" };
+      editing = id;
+      openModal(id ? "Ndrysho shitjen" : "Shitje e re", `
+        <div class="form-grid three">
+          <div class="field"><label>Data *</label><input name="data" type="date" required value="${esc(s.data || today())}"></div>
+          <div class="field"><label>Klienti</label><select name="klienti">${options(state.klientet.map(k => k.emri), s.klienti)}</select></div>
+          <div class="field"><label>Statusi</label><select name="statusi">${["Faturuar", "Pa faturë", "Paguar"].map(v => `<option${v === s.statusi ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+          <div class="field full"><label>Produkti / Shërbimi *</label><input name="produkti" required value="${esc(s.produkti || "")}" list="productList"></div>
+          <div class="field"><label>Sasia</label><input name="sasia" type="number" step="0.01" value="${esc(s.sasia ?? 1)}"></div>
+          <div class="field"><label>Njësia</label><select name="njesia">${units(s.njesia)}</select></div>
+          <div class="field"><label>Monedha</label><select name="monedha"><option${s.monedha === "EUR" ? " selected" : ""}>EUR</option><option${s.monedha === "L" ? " selected" : ""}>L</option></select></div>
+          <div class="field"><label>Çmimi njësi</label><input name="cmimi" type="number" step="0.01" value="${esc(s.cmimi ?? 0)}"></div>
+          <div class="field"><label>Nr. faturës</label><input name="fatura" value="${esc(s.fatura || "")}"></div>
+        </div>
+        ${productDatalist()}${modalActions("Ruaj shitjen")}`, data => {
+          const obj = Object.fromEntries(data.entries());
+          obj.sasia = Number(obj.sasia || 0); obj.cmimi = Number(obj.cmimi || 0); obj.totali = obj.sasia * obj.cmimi;
+          saveRecord("shitjet", obj);
+        });
+    }
+    function openCash(type, id) {
+      const c = state.cash.find(x => x.id === id) || { data: today(), lloji: type || "hyrje", vlera_l: 0, vlera_e: 0 };
+      editing = id;
+      openModal(c.lloji === "dalje" ? "Dalje Cash" : "Hyrje Cash", `
+        <div class="form-grid">
+          <div class="field"><label>Data *</label><input name="data" type="date" required value="${esc(c.data || today())}"></div>
+          <div class="field"><label>Lloji *</label><select name="lloji"><option value="hyrje"${c.lloji === "hyrje" ? " selected" : ""}>Hyrje</option><option value="dalje"${c.lloji === "dalje" ? " selected" : ""}>Dalje</option></select></div>
+          <div class="field full"><label>Pala *</label><input name="pala" required value="${esc(c.pala || "")}" list="partyList"></div>
+          <div class="field"><label>Vlera (L)</label><input name="vlera_l" type="number" step="0.01" value="${esc(c.vlera_l ?? 0)}"></div>
+          <div class="field"><label>Vlera (€)</label><input name="vlera_e" type="number" step="0.01" value="${esc(c.vlera_e ?? 0)}"></div>
+          <div class="field"><label>Kategoria</label><input name="kategoria" value="${esc(c.kategoria || "")}" placeholder="Arkëtim klienti, pagesë furnitori..."></div>
+          <div class="field full"><label>Shënime</label><textarea name="shenime">${esc(c.shenime || "")}</textarea></div>
+        </div>${partyDatalist()}${modalActions("Ruaj lëvizjen")}`, data => saveEntity("cash", data, ["vlera_l", "vlera_e"]));
+    }
+
+    function openDocument(kind, id) {
+      const store = kind === "invoice" ? "faturat" : kind === "offer" ? "ofertat" : "blerjet";
+      const rec = state[store].find(x => x.id === id) || {};
+      editing = id;
+      lineItems = rec.artikujt ? JSON.parse(JSON.stringify(rec.artikujt)) : [{ p: "", s: 1, c: 0, m: "EUR" }];
+      const isPurchase = kind === "purchase";
+      const isOffer = kind === "offer";
+      const title = id ? (isPurchase ? "Ndrysho faturën e blerjes" : isOffer ? "Ndrysho ofertën" : "Ndrysho faturën") : (isPurchase ? "Faturë blerje e re" : isOffer ? "Ofertë e re" : "Faturë e re");
+      const partyName = isPurchase ? "furnitori" : "klienti";
+      const partyList = isPurchase ? state.furnitoret.map(f => f.emri) : state.klientet.map(k => k.emri);
+      const statusOpts = isOffer ? ["Draft", "Dërguar", "Pranuar", "Refuzuar"] : isPurchase ? ["Faturuar", "Paguar"] : ["Faturuar", "Paguar", "Pa faturë"];
+      openModal(title, `
+        <div class="form-grid">
+          <div class="field"><label>${isOffer ? "Nr. ofertës" : "Nr. faturës"} *</label><input name="nr" required value="${esc(rec.nr || defaultDocNo(kind))}"></div>
+          <div class="field"><label>${partyName[0].toUpperCase() + partyName.slice(1)} *</label><select name="${partyName}" required>${options(partyList, rec[partyName])}</select></div>
+          <div class="field"><label>Data</label><input name="data" type="date" value="${esc(rec.data || today())}"></div>
+          ${!isPurchase && !isOffer ? `<div class="field"><label>Maturimi</label><input name="maturimi" type="date" value="${esc(rec.maturimi || "")}"></div>` : ""}
+          <div class="field"><label>Statusi</label><select name="statusi">${statusOpts.map(v => `<option${v === rec.statusi ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+          <div class="field full"><label>Shënime</label><textarea name="shenime">${esc(rec.shenime || "")}</textarea></div>
+        </div>
+        <div class="field full">
+          <label>Artikujt</label>
+          <div class="line-items" id="lineItems"></div>
+          <button class="btn small" type="button" data-action="add-line">+ Shto artikull</button>
+        </div>
+        <div class="totals" id="docTotals"></div>
+        ${modalActions(isOffer ? "Ruaj ofertën" : isPurchase ? "Ruaj blerjen" : "Ruaj faturën")}`, data => saveDocument(kind, data));
+      renderLineItems();
+    }
+    function renderLineItems() {
+      $("#lineItems").innerHTML = lineItems.map((r, i) => `
+        <div class="line-item">
+          <input value="${esc(r.p || "")}" placeholder="Produkti / Shërbimi" data-line="${i}" data-field="p" list="productList">
+          <input type="number" step="0.01" min="0" value="${esc(r.s ?? 1)}" data-line="${i}" data-field="s">
+          <input type="number" step="0.01" min="0" value="${esc(r.c ?? 0)}" data-line="${i}" data-field="c">
+          <select data-line="${i}" data-field="m"><option${r.m === "EUR" ? " selected" : ""}>EUR</option><option${r.m === "L" ? " selected" : ""}>L</option></select>
+          <input readonly value="${money(Number(r.s || 0) * Number(r.c || 0), r.m || "EUR")}">
+          <button class="btn icon red" type="button" data-action="remove-line" data-line="${i}" aria-label="Hiq artikullin">×</button>
+        </div>`).join("") + productDatalist();
+      $("#docTotals").innerHTML = docTotalsHtml(lineItems);
+    }
+    function updateLineDisplay(index) {
+      const row = $(`[data-line="${index}"]`)?.closest(".line-item");
+      if (row) {
+        const output = row.querySelector("input[readonly]");
+        const item = lineItems[index];
+        if (output && item) output.value = money(Number(item.s || 0) * Number(item.c || 0), item.m || "EUR");
+      }
+      const totals = $("#docTotals");
+      if (totals) totals.innerHTML = docTotalsHtml(lineItems);
+    }
+    function docTotals(items) {
+      let e = 0, l = 0;
+      items.forEach(r => { const total = Number(r.s || 0) * Number(r.c || 0); e += toEuro(total, r.m); l += toLek(total, r.m); });
+      return { e, l };
+    }
+    function docTotalsHtml(items) {
+      const t = docTotals(items);
+      return `<span>Totali: ${money(t.e, "EUR")}</span><span>${money(t.l, "L")}</span>`;
+    }
+    function saveDocument(kind, data) {
+      const store = kind === "invoice" ? "faturat" : kind === "offer" ? "ofertat" : "blerjet";
+      const obj = Object.fromEntries(data.entries());
+      const totals = docTotals(lineItems);
+      obj.artikujt = JSON.parse(JSON.stringify(lineItems));
+      obj.vlera_eur = totals.e; obj.vlera_lek = totals.l;
+      if (kind === "purchase") obj.furnitori = obj.furnitori || "";
+      saveRecord(store, obj);
+    }
+
+    function saveEntity(store, data, numeric = []) {
+      const obj = Object.fromEntries(data.entries());
+      numeric.forEach(k => obj[k] = Number(obj[k] || 0));
+      saveRecord(store, obj);
+    }
+    function saveRecord(store, obj) {
+      obj.ts = Date.now();
+      if (editing) {
+        obj.id = editing;
+        state[store] = state[store].map(x => x.id === editing ? { ...x, ...obj } : x);
+      } else {
+        obj.id = uid();
+        state[store].push(obj);
+      }
+      saveState();
+      closeModal();
+      toast("U ruajt me sukses.");
+      render();
+    }
+    function deleteRecord(kind, id) {
+      const map = { invoice: "faturat", sale: "shitjet", offer: "ofertat", purchase: "blerjet", cash: "cash", product: "produktet", client: "klientet", supplier: "furnitoret" };
+      const store = map[kind];
+      if (!store || !confirm("Fshi rekordin?")) return;
+      state[store] = state[store].filter(x => x.id !== id);
+      saveState();
+      toast("Rekordi u fshi.");
+      render();
+    }
+    function convertOffer(id) {
+      const o = state.ofertat.find(x => x.id === id);
+      if (!o) return;
+      const invoice = { ...o, id: uid(), nr: o.nr.replace(/^OF/i, "FT"), statusi: "Faturuar", maturimi: "", ts: Date.now() };
+      state.faturat.push(invoice);
+      o.statusi = "Pranuar";
+      saveState();
+      toast("Oferta u kthye në faturë.");
+      setPage("faturat");
+    }
+
+    function modalActions(label) {
+      return `<div class="form-actions"><button class="btn" type="button" data-close>Anulo</button><button class="btn primary" type="submit">${label}</button></div>`;
+    }
+    function defaultDocNo(kind) {
+      const y = new Date().getFullYear();
+      const prefix = kind === "offer" ? "OF" : kind === "purchase" ? "FUR" : "FT";
+      const count = (kind === "offer" ? state.ofertat : kind === "purchase" ? state.blerjet : state.faturat).length + 1;
+      return `${prefix}-${String(count).padStart(3, "0")}/${y}`;
+    }
+    function today() { return new Date().toISOString().slice(0, 10); }
+    function productDatalist() { return `<datalist id="productList">${state.produktet.map(p => `<option value="${esc(p.emri)}"></option>`).join("")}</datalist>`; }
+    function partyDatalist() {
+      const names = [...state.klientet.map(k => k.emri), ...state.furnitoret.map(f => f.emri)];
+      return `<datalist id="partyList">${names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist>`;
+    }
+
+    function exportJson() {
+      download("financa-pro-backup.json", JSON.stringify(state, null, 2), "application/json");
+    }
+    function importJson() { $("#importInput").click(); }
+    function exportCsv() {
+      const data = currentRows();
+      if (!data.length) { toast("Nuk ka të dhëna për eksport.", "error"); return; }
+      const keys = Object.keys(data[0]).filter(k => !Array.isArray(data[0][k]) && typeof data[0][k] !== "object");
+      const csv = [keys.join(","), ...data.map(row => keys.map(k => `"${String(row[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+      download(`financa-${page}.csv`, csv, "text/csv");
+    }
+    function currentRows() {
+      return ({ faturat: state.faturat, shitjet: state.shitjet, ofertat: state.ofertat, blerjet: state.blerjet, cashbook: state.cash, inventari: state.produktet, klientet: state.klientet, furnitoret: state.furnitoret }[page] || []);
+    }
+    function download(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function saveSettings() {
+      state.settings = {
+        bizName: $("#setBiz")?.value || state.settings.bizName,
+        nipt: $("#setNipt")?.value || "",
+        address: $("#setAddress")?.value || "",
+        phone: $("#setPhone")?.value || "",
+        email: $("#setEmail")?.value || "",
+        rate: Number($("#setRate")?.value || state.settings.rate || 96)
+      };
+      saveState();
+      toast("Cilësimet u ruajtën.");
+      setPage(page);
+    }
+    function updateRate() {
+      state.settings.rate = Number($("#reportRate").value || 96);
+      saveState();
+      toast("Kursi u përditësua.");
+      renderReports();
+    }
+    function resetData() {
+      if (!confirm("Kjo do të zëvendësojë të dhënat aktuale me shembullin. Vazhdo?")) return;
+      state = seed();
+      saveState();
+      toast("Të dhënat e shembullit u rikthyen.");
+      setPage("dashboard");
+    }
+
+    function openMenu() {
+      $("#sidebar").classList.add("open");
+      $("#menuBtn").setAttribute("aria-expanded", "true");
+    }
+    function closeMenu() {
+      $("#sidebar").classList.remove("open");
+      $("#menuBtn").setAttribute("aria-expanded", "false");
+    }
+
+    document.addEventListener("click", e => {
+      const pageBtn = e.target.closest("[data-page]");
+      if (pageBtn) return setPage(pageBtn.dataset.page);
+      const close = e.target.closest("[data-close]");
+      if (close) return closeModal();
+      const actionBtn = e.target.closest("[data-action]");
+      if (!actionBtn) return;
+      const action = actionBtn.dataset.action;
+      const id = actionBtn.dataset.id;
+      const actionHandlers = {
+        "new-invoice": () => openDocument("invoice"),
+        "new-offer": () => openDocument("offer"),
+        "new-purchase": () => openDocument("purchase"),
+        "new-sale": () => openSale(),
+        "new-cash-in": () => openCash("hyrje"),
+        "new-cash-out": () => openCash("dalje"),
+        "new-product": () => openProduct(),
+        "new-client": () => openClient(),
+        "new-supplier": () => openSupplier(),
+        "edit-invoice": () => openDocument("invoice", id),
+        "edit-offer": () => openDocument("offer", id),
+        "edit-purchase": () => openDocument("purchase", id),
+        "edit-sale": () => openSale(id),
+        "edit-product": () => openProduct(id),
+        "edit-client": () => openClient(id),
+        "edit-supplier": () => openSupplier(id),
+        "delete-invoice": () => deleteRecord("invoice", id),
+        "delete-offer": () => deleteRecord("offer", id),
+        "delete-purchase": () => deleteRecord("purchase", id),
+        "delete-sale": () => deleteRecord("sale", id),
+        "delete-cash": () => deleteRecord("cash", id),
+        "delete-product": () => deleteRecord("product", id),
+        "delete-client": () => deleteRecord("client", id),
+        "delete-supplier": () => deleteRecord("supplier", id),
+        "convert-offer": () => convertOffer(id),
+        "add-line": () => { lineItems.push({ p: "", s: 1, c: 0, m: "EUR" }); renderLineItems(); },
+        "remove-line": () => { lineItems.splice(Number(actionBtn.dataset.line), 1); if (!lineItems.length) lineItems.push({ p: "", s: 1, c: 0, m: "EUR" }); renderLineItems(); },
+        "save-settings": saveSettings,
+        "update-rate": updateRate,
+        "export-json": exportJson,
+        "import-json": importJson,
+        "export-csv": exportCsv,
+        "reset-data": resetData,
+        "print": () => window.print()
+      };
+      actionHandlers[action]?.();
+    });
+
+    document.addEventListener("input", e => {
+      const line = e.target.closest("[data-line]");
+      if (line) {
+        const index = Number(line.dataset.line);
+        const field = line.dataset.field;
+        lineItems[index][field] = field === "s" || field === "c" ? Number(line.value || 0) : line.value;
+        updateLineDisplay(index);
+      }
+    });
+    document.addEventListener("change", e => {
+      const line = e.target.closest("[data-line]");
+      if (line) {
+        const index = Number(line.dataset.line);
+        const field = line.dataset.field;
+        lineItems[index][field] = line.value;
+        updateLineDisplay(index);
+      }
+    });
+    $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.contains("open") ? closeMenu() : openMenu());
+    $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeMenu(); } });
+    $("#importInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported.settings) throw new Error("invalid");
+          state = imported;
+          stores.forEach(s => state[s] ||= []);
+          saveState();
+          toast("Backup u importua.");
+          setPage("dashboard");
+        } catch (err) {
+          toast("File JSON nuk është valid.", "error");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    saveState();
+    setPage("dashboard");
+  </script>
+</body>
+</html>
